@@ -3,14 +3,26 @@
 @section('content')
 <div class="w-[80%] mx-auto pt-12 pb-16">
     <div class="mt-8 max-w-md mx-auto border border-gray-200 p-8 rounded-xl shadow-md bg-white">
+        @if ($token === '' && ! $errors->any())
+        <div class="text-center">
+            <div class="font-bold text-2xl text-[#1F2937] uppercase">Reset Your Password</div>
+            <p class="text-gray-500 mt-4 leading-relaxed">
+                To reset your password, open the link in the email we sent you. If you don't have one, request a new link.
+            </p>
+            <a href="{{ route('password.request') }}" class="w-full inline-block text-center mt-6 bg-[#0a48f3] text-white p-3 rounded-lg font-bold shadow-md hover:bg-blue-700 transition">
+                Request a reset link
+            </a>
+        </div>
+        @else
         <form id="reset-password-form" action="{{ route('password.update') }}" method="POST">
             @csrf
-            
+            <input type="hidden" name="token" value="{{ old('token', $token) }}">
+
             <div class="font-bold text-2xl text-[#1F2937] text-center uppercase">
                 Reset Your Password
             </div>
             <p class="text-center text-gray-500 mt-4 leading-relaxed">
-                Enter your email address and new password below.
+                Choose a new password for your account.
             </p>
 
             <!-- Error Alerts -->
@@ -21,22 +33,13 @@
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
+                    @if ($errors->has('token'))
+                        <a href="{{ route('password.request') }}" class="mt-2 inline-block font-bold text-red-800 underline">Request a new link</a>
+                    @endif
                 </div>
             @endif
 
             <div class="mt-8 space-y-6">
-                <label class="block">
-                    <span class="text-gray-700 font-semibold text-sm">Email Address</span>
-                    <input
-                        type="email"
-                        name="email"
-                        required
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-gray-700 px-3 py-2 border"
-                        placeholder="john@example.com"
-                        value="{{ old('email') }}"
-                    />
-                </label>
-
                 <label class="block">
                     <span class="text-gray-700 font-semibold text-sm">New Password</span>
                     <input
@@ -64,6 +67,7 @@
                 </button>
             </div>
         </form>
+        @endif
     </div>
 </div>
 

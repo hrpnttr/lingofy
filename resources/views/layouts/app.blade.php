@@ -44,9 +44,13 @@
                 <a href="{{ route('courses.index') }}" style="margin-right: 2rem;"
                     class="py-2 transition-colors duration-200 {{ request()->routeIs('courses.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-600' }}">Courses</a>
                 @if (Auth::guard('student')->check())
-                    <a href="{{ route('my-courses') }}"
+                    <a href="{{ route('my-courses') }}" style="margin-right: 2rem;"
                         class="py-2 transition-colors duration-200 {{ request()->routeIs('my-courses*') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-600' }}">My
                         Courses</a>
+                    <a href="{{ route('schedule') }}" style="margin-right: 2rem;"
+                        class="py-2 transition-colors duration-200 {{ request()->routeIs('schedule') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-600' }}">Schedule</a>
+                    <a href="{{ route('attendance') }}"
+                        class="py-2 transition-colors duration-200 {{ request()->routeIs('attendance') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-600' }}">Attendance</a>
                 @endif
             </nav>
 
@@ -109,6 +113,8 @@
                 @if (Auth::guard('student')->check())
                     <a href="{{ route('my-courses') }}" class="hover:text-blue-600 transition-colors duration-200">My
                         Courses</a>
+                    <a href="{{ route('schedule') }}" class="hover:text-blue-600 transition-colors duration-200">Schedule</a>
+                    <a href="{{ route('attendance') }}" class="hover:text-blue-600 transition-colors duration-200">Attendance</a>
                     <a href="{{ route('profile') }}" class="hover:text-blue-600 transition-colors duration-200">My
                         Profile</a>
                     <form action="{{ route('logout') }}" method="POST" class="logout-form inline">
@@ -173,6 +179,18 @@
                                 <a href="{{ route('my-courses') }}"
                                     class="text-gray-500 hover:text-blue-600 font-medium transition-colors duration-150">
                                     My Courses
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('schedule') }}"
+                                    class="text-gray-500 hover:text-blue-600 font-medium transition-colors duration-150">
+                                    Schedule
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('attendance') }}"
+                                    class="text-gray-500 hover:text-blue-600 font-medium transition-colors duration-150">
+                                    Attendance
                                 </a>
                             </li>
                             <li>

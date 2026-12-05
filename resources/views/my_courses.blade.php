@@ -124,6 +124,13 @@
                                                                 @php
                                                                     $materialId =
                                                                         'material-' . $classItem->id . '-' . $mIndex;
+                                                                    // Uploaded files come with a short-lived link from the API; older materials may name a local document instead.
+                                                                    $fileUrl =
+                                                                        $material['url'] ??
+                                                                        (empty($material['fileKey']) && !empty($material['fileName'])
+                                                                            ? '/documents/' . rawurlencode($material['fileName'])
+                                                                            : null);
+                                                                    $materialType = $material['type'] ?? '';
                                                                     $videoUrl =
                                                                         $material['url'] ?? ($material['link'] ?? null);
                                                                     $youtubeEmbedUrl = null;
@@ -198,6 +205,8 @@
                                                                                 class="shrink-0 rounded-xl p-2.5 
                                                                             @if (($material['type'] ?? '') === 'video') bg-red-50 text-red-600
                                                                             @elseif(($material['type'] ?? '') === 'pdf') bg-blue-50 text-blue-600
+                                                                            @elseif($materialType === 'image') bg-purple-50 text-purple-600
+                                                                            @elseif($materialType === 'document') bg-amber-50 text-amber-600
                                                                             @else bg-green-50 text-green-700 @endif">
                                                                                 @if (($material['type'] ?? '') === 'video')
                                                                                     <!-- Video Play Icon -->
@@ -216,7 +225,19 @@
                                                                                             d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
                                                                                         </path>
                                                                                     </svg>
-                                                                                @elseif(($material['type'] ?? '') === 'pdf')
+                                                                                @elseif($materialType === 'image')
+                                                                                    <!-- Picture Icon -->
+                                                                                    <svg class="w-5 h-5" fill="none"
+                                                                                        stroke="currentColor"
+                                                                                        viewBox="0 0 24 24"
+                                                                                        xmlns="http://www.w3.org/2000/svg">
+                                                                                        <path stroke-linecap="round"
+                                                                                            stroke-linejoin="round"
+                                                                                            stroke-width="2"
+                                                                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                                                                        </path>
+                                                                                    </svg>
+                                                                                @elseif(($material['type'] ?? '') === 'pdf' || $materialType === 'document')
                                                                                     <!-- Document Icon -->
                                                                                     <svg class="w-5 h-5" fill="none"
                                                                                         stroke="currentColor"
@@ -253,6 +274,10 @@
                                                                                         Watch video lecture
                                                                                     @elseif(($material['type'] ?? '') === 'pdf')
                                                                                         Read PDF module
+                                                                                    @elseif($materialType === 'image')
+                                                                                        View picture
+                                                                                    @elseif($materialType === 'document')
+                                                                                        Download {{ strtoupper(pathinfo($material['fileName'] ?? '', PATHINFO_EXTENSION)) ?: 'document' }} file
                                                                                     @elseif(($material['type'] ?? '') === 'link')
                                                                                         Open learning resource
                                                                                     @else
@@ -263,7 +288,15 @@
                                                                         </div>
 
                                                                         <div>
-                                                                            @if (($material['type'] ?? '') === 'video' || ($material['type'] ?? '') === 'pdf')
+                                                                            @if (in_array($materialType, ['pdf', 'image', 'document'], true) && !$fileUrl)
+                                                                                <span class="text-xs text-gray-400">Unavailable right now</span>
+                                                                            @elseif ($materialType === 'document')
+                                                                                <a href="{{ $fileUrl }}"
+                                                                                    rel="noopener noreferrer"
+                                                                                    class="inline-block shrink-0 rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none cursor-pointer text-center font-sans">
+                                                                                    Download
+                                                                                </a>
+                                                                            @elseif (($material['type'] ?? '') === 'video' || ($material['type'] ?? '') === 'pdf' || $materialType === 'image')
                                                                                 <button type="button"
                                                                                     onclick="toggleMaterialMedia('{{ $materialId }}')"
                                                                                     id="btn-{{ $materialId }}"
@@ -325,12 +358,27 @@
                                                                     @endif
 
                                                                     <!-- Embedded PDF -->
-                                                                    @if (($material['type'] ?? '') === 'pdf' && (isset($material['url']) || isset($material['fileName'])))
+                                                                    @if ($materialType === 'image' && $fileUrl)
+                                                                        <div id="media-{{ $materialId }}"
+                                                                            class="hidden mt-4 space-y-2">
+                                                                            <div class="flex items-center justify-end text-xs">
+                                                                                <a href="{{ $fileUrl }}" target="_blank"
+                                                                                    rel="noopener noreferrer"
+                                                                                    class="text-blue-600 hover:text-blue-700 font-semibold hover:underline">Open
+                                                                                    full size</a>
+                                                                            </div>
+                                                                            <img src="{{ $fileUrl }}" loading="lazy"
+                                                                                alt="{{ $material['title'] ?? 'Class picture' }}"
+                                                                                class="mx-auto max-h-[75vh] w-auto rounded-xl border border-gray-200 shadow-sm">
+                                                                        </div>
+                                                                    @endif
+
+                                                                    @if (($material['type'] ?? '') === 'pdf' && $fileUrl)
                                                                         <div id="media-{{ $materialId }}"
                                                                             class="hidden mt-4 space-y-2">
                                                                             <div
                                                                                 class="flex items-center justify-end gap-2 text-xs">
-                                                                                <a href="{{ $material['url'] ?? '/documents/' . rawurlencode($material['fileName']) }}"
+                                                                                <a href="{{ $fileUrl }}"
                                                                                     target="_blank"
                                                                                     rel="noopener noreferrer"
                                                                                     class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-700 font-semibold hover:underline">
@@ -350,7 +398,7 @@
                                                                             <div
                                                                                 class="h-[75vh] min-h-[550px] rounded-xl overflow-hidden border border-gray-200 shadow-sm">
                                                                                 <iframe
-                                                                                    src="{{ $material['url'] ?? '/documents/' . rawurlencode($material['fileName']) }}#toolbar=1&navpanes=0"
+                                                                                    src="{{ $fileUrl }}#toolbar=1&navpanes=0"
                                                                                     class="h-full w-full bg-white border-0"
                                                                                     title="{{ $material['title'] ?? 'PDF Document' }}"></iframe>
                                                                             </div>

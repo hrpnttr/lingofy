@@ -6,16 +6,15 @@
         <!-- Success Mode -->
         <div class="mt-10 mb-[2.5rem] max-w-md mx-auto border border-gray-200 p-8 rounded-xl shadow-md bg-white">
             <div class="text-center">
-                <h2 class="text-3xl font-bold text-green-600">Success!</h2>
+                <h2 class="text-3xl font-bold text-green-600">Check your email</h2>
                 <p class="mt-4 text-gray-600 leading-relaxed">
-                    An email has been sent to your address with instructions to
-                    reset your password.
+                    If an account exists for that email, we've sent a link to reset your password. The link expires in 60 minutes. Check your spam folder if you don't see it.
                 </p>
                 <a
-                    href="{{ route('password.reset') }}"
+                    href="{{ route('login') }}"
                     class="w-full inline-block text-center mt-6 bg-gray-600 text-white p-3 rounded-lg font-bold shadow-md hover:bg-gray-700 transition"
                 >
-                    Close
+                    Back to Login
                 </a>
             </div>
         </div>
@@ -118,17 +117,16 @@ document.addEventListener('DOMContentLoaded', function() {
             const parent = form.parentNode;
             parent.innerHTML = `
                 <div class="text-center">
-                    <h2 class="text-3xl font-bold text-green-600">Success!</h2>
+                    <h2 class="text-3xl font-bold text-green-600">Check your email</h2>
                     <p class="mt-4 text-gray-600 leading-relaxed">
-                        An email has been sent to your address with instructions to
-                        reset your password.
+                        If an account exists for that email, we've sent a link to reset your password. The link expires in 60 minutes. Check your spam folder if you don't see it.
                     </p>
                     <a
-                        href="{{ route('password.reset') }}"
+                        href="{{ route('login') }}"
                         class="w-full inline-block text-center mt-6 bg-gray-600 text-white p-3 rounded-lg font-bold shadow-md hover:bg-gray-700 transition"
                     >
-                        Close
-                    </a>
+                    Back to Login
+                </a>
                 </div>
             `;
         })
@@ -148,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else if (error && error.message) {
                 errorsHtml = error.message;
             } else {
-                errorsHtml = 'Email not found. Please try again.';
+                errorsHtml = 'We couldn\'t send the reset link right now. Please try again in a moment.';
             }
 
             let container = document.getElementById('error-container');

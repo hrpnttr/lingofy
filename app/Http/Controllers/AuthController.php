@@ -140,9 +140,14 @@ class AuthController extends Controller
         $request->validate(['email' => 'required|email']);
 
         $url = env('BACKEND_API_URL', 'http://localhost:8000/api');
-        $response = $this->backendApi()->post("{$url}/students/forgot-password", ['email' => $request->email]);
+        try {
+            $sent = $this->backendApi()->post("{$url}/students/forgot-password", ['email' => $request->email])->successful();
+        } catch (\Throwable) {
+            $sent = false;
+        }
 
-        if ($response->successful()) {
+        // The API answers the same whether or not the email has an account, so the page does too.
+        if ($sent) {
             if ($request->wantsJson()) {
                 return response()->json(['success' => true]);
             }
@@ -150,34 +155,37 @@ class AuthController extends Controller
             return back()->with('success', true);
         }
 
+        $message = 'We couldn\'t send the reset link right now. Please try again in a moment.';
         if ($request->wantsJson()) {
-            return response()->json([
-                'errors' => ['error' => ['Email not found. Please try again.']],
-            ], 422);
+            return response()->json(['errors' => ['error' => [$message]]], 503);
         }
 
-        return back()->withErrors(['error' => 'Email not found. Please try again.']);
+        return back()->withInput()->withErrors(['error' => $message]);
     }
 
-    public function showResetPasswordForm()
+    public function showResetPasswordForm(Request $request)
     {
-        return view('auth.reset-password');
+        return view('auth.reset-password', ['token' => (string) $request->query('token', '')]);
     }
 
     public function resetPassword(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'token' => 'required|string|max:500',
             'password' => 'required|min:6|confirmed',
         ]);
 
         $url = env('BACKEND_API_URL', 'http://localhost:8000/api');
-        $response = $this->backendApi()->post("{$url}/students/reset-password", [
-            'email' => $request->email,
-            'password' => $request->password,
-        ]);
+        try {
+            $response = $this->backendApi()->post("{$url}/students/reset-password", [
+                'token' => $request->token,
+                'password' => $request->password,
+            ]);
+        } catch (\Throwable) {
+            $response = null;
+        }
 
-        if ($response->successful()) {
+        if ($response?->successful()) {
             if ($request->wantsJson()) {
                 return response()->json(['redirect' => route('login'), 'status' => 'Password reset successfully!']);
             }
@@ -185,12 +193,14 @@ class AuthController extends Controller
             return redirect()->route('login')->with('status', 'Password reset successfully!');
         }
 
+        $message = $response?->status() === 422
+            ? 'This reset link is invalid or has expired. Please request a new one.'
+            : 'Your password couldn\'t be reset right now. Please try again in a moment.';
+
         if ($request->wantsJson()) {
-            return response()->json([
-                'errors' => ['email' => ['Email not found.']],
-            ], 422);
+            return response()->json(['errors' => ['token' => [$message]]], 422);
         }
 
-        return back()->withErrors(['email' => 'Email not found.']);
+        return back()->withErrors(['token' => $message]);
     }
 }

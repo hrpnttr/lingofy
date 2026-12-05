@@ -1,12 +1,13 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CourseController;
-use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\QuizController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Guest Routes
@@ -37,6 +38,9 @@ Route::middleware([])->group(function () {
     Route::get('/quizzes/{id}', [QuizController::class, 'show'])->name('quizzes.show');
     Route::post('/quizzes/{id}/submit', [QuizController::class, 'submit'])->name('quizzes.submit');
     Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule');
+    Route::post('/schedule/{sessionId}/excuse', [ScheduleController::class, 'sendExcuse'])->whereNumber('sessionId')->name('schedule.excuse');
+    Route::delete('/schedule/{sessionId}/excuse', [ScheduleController::class, 'withdrawExcuse'])->whereNumber('sessionId')->name('schedule.excuse.withdraw');
+    Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance');
 });
 
 // Admin/Teacher User Routes
